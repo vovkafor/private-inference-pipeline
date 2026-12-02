@@ -1,5 +1,7 @@
 # Private Inference Pipeline
 
+[![CI](https://github.com/vovkafor/private-inference-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/vovkafor/private-inference-pipeline/actions/workflows/ci.yml)
+
 A durable LLM request queue that keeps private prompts on a local endpoint and admits external calls only after reserving budget. Run the full failure demo offline with Python and SQLite.
 
 ```mermaid
