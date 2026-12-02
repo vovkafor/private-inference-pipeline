@@ -1,0 +1,4 @@
+**
+!pipeline/
+!pipeline/*.py
+!pipeline/schema.sql

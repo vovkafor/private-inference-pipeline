@@ -1,0 +1,18 @@
+{
+  "mode": "synthetic providers, SQLite WAL with full synchronous writes",
+  "host": "macOS-27.2-arm64-arm-64bit",
+  "python": "3.9.6",
+  "jobs": 200,
+  "workers": 4,
+  "submit_seconds": 0.4449,
+  "drain_seconds": 0.1693,
+  "drain_jobs_per_second": 1181.5,
+  "submit_to_commit_p50_ms": 330.98,
+  "submit_to_commit_p95_ms": 441.02,
+  "budget": {
+    "cap": 500,
+    "price": 5,
+    "reserved": 0,
+    "spent": 500
+  }
+}

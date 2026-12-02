@@ -1,0 +1,20 @@
+[project]
+name = "private-inference-pipeline"
+version = "1.0.0"
+description = "Durable inference routing with a privacy policy and a budget ledger"
+requires-python = ">=3.9"
+
+[tool.mypy]
+check_untyped_defs = true
+warn_unused_ignores = true
+no_implicit_optional = true
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["pipeline"]
+
+[tool.setuptools.package-data]
+pipeline = ["schema.sql"]
