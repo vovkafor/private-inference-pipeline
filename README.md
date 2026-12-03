@@ -1,12 +1,45 @@
 # Private Inference Pipeline
 
-[![CI](https://github.com/vovkafor/private-inference-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/vovkafor/private-inference-pipeline/actions/workflows/ci.yml)
+**English** · [Українська](README.uk.md) · [Русский](README.ru.md)
 
-A durable LLM request queue that keeps private prompts on a local endpoint and admits external calls only after reserving budget. Run the full failure demo offline with Python and SQLite.
+**Keep private prompts local, control external spending, and recover unfinished inference jobs.**
+
+[**Watch the 24-second demo →**](https://github.com/vovkafor/private-inference-pipeline/releases/download/v1.0.0/demo.mp4) · [Run locally](#see-it-fail-and-recover) · [Evidence and limits](docs/operations.md)
+
+[![Animated trace showing crash recovery, retries, and budget reconciliation](docs/demo.gif)](https://github.com/vovkafor/private-inference-pipeline/releases/download/v1.0.0/demo.mp4)
+
+## What to look for
+
+Watch a worker exit before saving its result. The next worker resumes the local job. Then follow a simulated external **429**, a delayed retry, and a timeout whose cost remains reserved until reconciliation.
+
+## How it works
+
+Job + privacy policy → reserve budget and choose route → leased worker → persist the result, retry or reconcile.
+
+```mermaid
+flowchart LR
+    A["Submit with idempotency key"] --> Q["SQLite transaction: job + route + budget"]
+    Q --> W["Worker with a fenced lease"]
+    W -->|"Local only or budget fallback"| L["Loopback Ollama"]
+    W -->|"External allowed and budget held"| E["HTTPS chat provider"]
+    W -->|"Safe retry (429)"| Q
+    W -->|"Retries exhausted"| D["Dead letters"]
+    W -->|"External outcome unknown"| U["Reconcile before redrive"]
+    L --> R["Commit one result"]
+    E --> R
+```
+
+## Where it helps
+
+Use it as a reference for background AI requests that need predictable routing and a visible record of retries, charges, and uncertain outcomes.
+
+## What I verified
+
+The recorded run drained **200 simulated jobs at 1,181.5 jobs/s**. This measures SQLite queue and ledger throughput with simulated providers. It excludes model latency and live billing.
+
+[Release and trace](https://github.com/vovkafor/private-inference-pipeline/releases/tag/v1.0.0) · [Queue benchmark](docs/benchmark.json)
 
 ## See it fail and recover
-
-![Animated demo showing worker recovery, HTTP 429 retries, a dead-letter redrive, and budget reconciliation](docs/demo.gif)
 
 [Download the 24-second MP4](https://github.com/vovkafor/private-inference-pipeline/releases/download/v1.0.0/demo.mp4) · [Inspect the demo JSON](https://github.com/vovkafor/private-inference-pipeline/releases/download/v1.0.0/demo-report.json)
 
@@ -30,21 +63,6 @@ The demo creates and removes its own database. Real subprocesses exit after infe
 | Same key and same request | Returns the original job ID |
 
 The final balance is **10 spent + 5 reserved = 15 budget units**. The JSON includes job metadata and timestamped state transitions without prompts or completions.
-
-## Architecture
-
-```mermaid
-flowchart LR
-    A["Submit with idempotency key"] --> Q["SQLite transaction: job + route + budget"]
-    Q --> W["Worker with a fenced lease"]
-    W -->|"Local only or budget fallback"| L["Loopback Ollama"]
-    W -->|"External allowed and budget held"| E["HTTPS chat provider"]
-    W -->|"Safe retry (429)"| Q
-    W -->|"Retries exhausted"| D["Dead letters"]
-    W -->|"External outcome unknown"| U["Reconcile before redrive"]
-    L --> R["Commit one result"]
-    E --> R
-```
 
 ## Run a queue
 
