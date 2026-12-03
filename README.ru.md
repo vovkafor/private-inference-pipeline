@@ -6,6 +6,10 @@
 
 [**Интерактивное демо →**](https://vovkafor.github.io/routine-studio/showcase/?project=private-inference-pipeline&lang=ru) · [Видеообзор](https://github.com/vovkafor/private-inference-pipeline/releases/download/v1.0.0/demo.mp4) · [Локальный запуск](#локальный-запуск)
 
+## Почему я это сделал
+
+Я хотел разобраться, что происходит с AI-запросом при сбое. Если воркер падает или провайдер не отвечает, очередь всё равно должна соблюдать правила приватности и учитывать возможные списания. Я построил проект вокруг таких сбоев, чтобы их можно было воспроизвести и проверить каждое решение при восстановлении.
+
 | **200 задач** | **1 181,5 задач/с** | **441,02 мс** |
 | --- | --- | --- |
 | Имитация нагрузки | Пропускная способность очереди | p95 от отправки до сохранения |
@@ -13,6 +17,10 @@
 [![Открыть просмотр · Private Inference Pipeline](docs/demo.gif)](https://vovkafor.github.io/routine-studio/showcase/?project=private-inference-pipeline&lang=ru)
 
 [Данные замеров](docs/benchmark.json)
+
+## Результаты на графике
+
+![Задержка от отправки до сохранения](docs/portfolio-evidence.ru.svg)
 
 ## Что посмотреть в демо
 

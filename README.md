@@ -6,6 +6,10 @@
 
 [**Interactive demo →**](https://vovkafor.github.io/routine-studio/showcase/?project=private-inference-pipeline&lang=en) · [Video walkthrough](https://github.com/vovkafor/private-inference-pipeline/releases/download/v1.0.0/demo.mp4) · [Run locally](#run-locally)
 
+## Why I built it
+
+I wanted to see what happens after an AI request leaves the happy path. If a worker dies or a provider times out, the queue still needs to respect privacy and account for what may have been charged. I built the project around those failures so I could reproduce them and inspect each recovery decision.
+
 | **200 jobs** | **1,181.5 jobs/s** | **441.02 ms** |
 | --- | --- | --- |
 | Simulated workload | Drain throughput | Submit-to-commit p95 |
@@ -13,6 +17,10 @@
 [![Animated trace showing crash recovery, retries, and budget reconciliation](docs/demo.gif)](https://vovkafor.github.io/routine-studio/showcase/?project=private-inference-pipeline&lang=en)
 
 [Measurement evidence](docs/benchmark.json)
+
+## Results at a glance
+
+![Submit-to-commit latency](docs/portfolio-evidence.en.svg)
 
 ## What to look for
 
