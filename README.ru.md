@@ -4,9 +4,15 @@
 
 **Оставляет приватные запросы локально, контролирует внешние расходы и восстанавливает незавершённые задачи.**
 
-[**Смотреть 24-секундное видео →**](https://github.com/vovkafor/private-inference-pipeline/releases/download/v1.0.0/demo.mp4) · [Локальный запуск](README.md#see-it-fail-and-recover) · [Доказательства и ограничения](docs/operations.md)
+[**Интерактивное демо →**](https://vovkafor.github.io/routine-studio/showcase/?project=private-inference-pipeline&lang=ru) · [Видеообзор](https://github.com/vovkafor/private-inference-pipeline/releases/download/v1.0.0/demo.mp4) · [Локальный запуск](#локальный-запуск)
 
-[![Открыть просмотр · Private Inference Pipeline](docs/demo.gif)](https://github.com/vovkafor/private-inference-pipeline/releases/download/v1.0.0/demo.mp4)
+| **200 задач** | **1 181,5 задач/с** | **441,02 мс** |
+| --- | --- | --- |
+| Имитация нагрузки | Пропускная способность очереди | p95 от отправки до сохранения |
+
+[![Открыть просмотр · Private Inference Pipeline](docs/demo.gif)](https://vovkafor.github.io/routine-studio/showcase/?project=private-inference-pipeline&lang=ru)
+
+[Данные замеров](docs/benchmark.json)
 
 ## Что посмотреть в демо
 
@@ -24,10 +30,28 @@
 
 Зафиксированный прогон обработал **200 имитированных задач со скоростью 1 181,5/с** на этапе обработки. Это замер очереди SQLite и учёта с имитацией провайдеров, без задержки модели и реальных платежей.
 
+## Обзор проекта
+
+[Видеообзор](https://github.com/vovkafor/private-inference-pipeline/releases/download/v1.0.0/demo.mp4) · [Интерактивное демо](https://vovkafor.github.io/routine-studio/showcase/?project=private-inference-pipeline&lang=ru)
+
 ## Локальный запуск
+
+Python 3.9+. Демо создаёт отдельную базу SQLite и работает без внешних вызовов. Руководство описывает запуск очереди с Ollama, доверенными внешними провайдерами, сверку бюджета и возврат задач из DLQ.
 
 ```sh
 python3 -m pipeline.demo > demo-report.json
+python3 -m json.tool demo-report.json
 ```
 
-[Техническое руководство на английском](README.md#see-it-fail-and-recover)
+## Воспроизведение проверок
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 -m pipeline.bench --jobs 200 --workers 4
+```
+
+## Как читать результаты
+
+SQLite контролирует воркеры через аренду и сохраняет один подтверждённый результат на задачу. Неопределённый внешний вызов сохраняет резерв до сверки. Система не может гарантировать, что провайдер не выполнил запрос с таймаутом или не списал за него средства.
+
+[Техническое руководство](docs/operations.md)
